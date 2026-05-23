@@ -44,6 +44,7 @@ const CalendarApp = () => {
   const [showLegend, setShowLegend] = useState(false);
   const [focusedDate, setFocusedDate] = useState(null);
   const [selectedDayEvents, setSelectedDayEvents] = useState([]);
+  const [showDayPopup, setShowDayPopup] = useState(false);
 
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const firstDayIfMonth = new Date(currentYear, currentMonth, 1).getDay();
@@ -94,12 +95,32 @@ const CalendarApp = () => {
 
     if (clickedDate >= today || isSameDay(clickedDate, today)) {
       setSelectedDate(clickedDate);
-      setShowEventPopup(true);
-      setEventTime({ hours: "00", minutes: "00" });
-      setEventText("");
-      setEditingEvents(null);
-      setSelectedColor("#ff4d4d");
+
+      const dayEvents = getEventsForDay(day);
+
+      if (dayEvents.length > 0) {
+        setSelectedDayEvents(dayEvents);
+        setShowDayPopup(true);
+      } else {
+        setShowEventPopup(true);
+
+        setEventTime({ hours: "00", minutes: "00" });
+        setEventText("");
+        setEditingEvents(null);
+        setSelectedColor("#ff4d4d");
+      }
     }
+  };
+
+  const openAddEventPopup = () => {
+    setShowDayPopup(false);
+
+    setShowEventPopup(true);
+
+    setEventTime({ hours: "00", minutes: "00" });
+    setEventText("");
+    setEditingEvents(null);
+    setSelectedColor("#ff4d4d");
   };
 
   const handleEventSubmit = async () => {
@@ -141,6 +162,7 @@ const CalendarApp = () => {
   };
 
   const handleEditEvent = (event) => {
+    setShowDayPopup(false);
     setSelectedDate(new Date(event.date));
 
     setEventTime({
@@ -294,6 +316,39 @@ const CalendarApp = () => {
           ))}
         </div>
       </div>
+
+      {showDayPopup && (
+        <div className="day-popup">
+          <button
+            className="close-legend"
+            onClick={() => setShowDayPopup(false)}
+          >
+            <i className="bx bx-x"></i>
+          </button>
+
+          <h2>
+            {monthsOfYear[selectedDate.getMonth()]} {selectedDate.getDate()}
+          </h2>
+
+          {selectedDayEvents.map((event) => (
+            <div
+              key={event._id}
+              className="day-popup-event"
+              style={{ backgroundColor: event.color }}
+              onClick={() => {
+                setShowDayPopup(false);
+                handleEditEvent(event);
+              }}
+            >
+              <strong>{event.time}</strong> — {event.text}
+            </div>
+          ))}
+
+          <button className="event-btn" onClick={openAddEventPopup}>
+            Add Another Event
+          </button>
+        </div>
+      )}
 
       <div className="events">
         {showEventPopup && (

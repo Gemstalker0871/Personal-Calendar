@@ -420,30 +420,47 @@
 
 .day-popup {
   position: absolute;
-  top: 20%;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
-  width: 30rem;
+  transform: translate(-50%, -50%);
+
+  width: clamp(28rem, 25cqi, 40rem);
+  max-height: 45rem;
+  overflow-y: auto;
+
   background: #161b22;
-  border-radius: 1rem;
+  border-radius: 1.5rem;
+
   padding: 2rem;
   z-index: 100;
+
   box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.4);
+
+  display: flex;
+  flex-direction: column;
+  row-gap: 1.5rem;
 }
 
 .day-popup h2 {
   color: white;
-  margin-bottom: 2rem;
+  font-size: 2.2rem;
+  margin-bottom: 1rem;
+  text-align: center;
 }
 
 .day-popup-event {
-  padding: 1rem;
-  border-radius: 0.8rem;
-  margin-bottom: 1rem;
+  padding: 1.2rem;
+  border-radius: 1rem;
   color: white;
   cursor: pointer;
+  transition: transform 0.2s;
+  font-size: 1.4rem;
 }
 
 .day-popup-event:hover {
-  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+.day-popup::-webkit-scrollbar {
+  display: none;
 }
