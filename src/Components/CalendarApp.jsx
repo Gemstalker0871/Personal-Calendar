@@ -1,6 +1,18 @@
-import React, { use, useState } from "react";
+import React, { use, useState, useEffect } from "react";
 
 const CalendarApp = () => {
+  useEffect(() => {
+    fetchEvents();
+  }, []);
+
+  const fetchEvents = async () => {
+    const response = await fetch("http://localhost:5000/api/events");
+
+    const data = await response.json();
+
+    setEvents(data);
+  };
+
   const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thur", "Fri", "Sat"];
   const monthsOfYear = [
     "January",
@@ -31,6 +43,18 @@ const CalendarApp = () => {
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const firstDayIfMonth = new Date(currentYear, currentMonth, 1).getDay();
 
+  const hasEvent = (day) => {
+    return events.some((event) => {
+      const eventDate = new Date(event.date);
+
+      return (
+        eventDate.getDate() === day &&
+        eventDate.getMonth() === currentMonth &&
+        eventDate.getFullYear() === currentYear
+      );
+    });
+  };
+
   const prevMonth = () => {
     setCurrentMonth((prevMonth) => (prevMonth === 0 ? 11 : prevMonth - 1));
     setCurrentYear((prevYear) =>
@@ -57,31 +81,34 @@ const CalendarApp = () => {
     }
   };
 
-  const handleEventSubmit = () => {
+  const handleEventSubmit = async () => {
     const newEvent = {
-      id: editingEvents ? editingEvents.id : Date.now(),
-      date: selectedDate,
+      date: selectedDate.toISOString(),
       time: `${eventTime.hours.padStart(2, "0")}:${eventTime.minutes.padStart(2, "0")}`,
       text: eventText,
     };
 
-    let updatedEvents = [...events];
-
     if (editingEvents) {
-      updatedEvents = updatedEvents.map((event) =>
-        event.id === editingEvents.id ? newEvent : event,
-      );
+      await fetch(`http://localhost:5000/api/events/${editingEvents._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newEvent),
+      });
     } else {
-      updatedEvents.push(newEvent);
+      await fetch("http://localhost:5000/api/events", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newEvent),
+      });
     }
 
-    updatedEvents.sort((a, b) => new Date(a.date) - new Date(b.date));
+    fetchEvents();
 
-    setEvents(updatedEvents);
-    setEventTime({ hours: "00", minutes: "00" });
-    setEventText("");
     setShowEventPopup(false);
-    setEditingEvents(null);
   };
 
   const handleEditEvent = (event) => {
@@ -95,10 +122,12 @@ const CalendarApp = () => {
     setShowEventPopup(true);
   };
 
-  const handleDeleteEvent = (eventId) => {
-    const updatedEvents = events.filter((event) => event.id !== eventId);
+  const handleDeleteEvent = async (eventId) => {
+    await fetch(`http://localhost:5000/api/events/${eventId}`, {
+      method: "DELETE",
+    });
 
-    setEvents(updatedEvents);
+    fetchEvents();
   };
 
   const isSameDay = (date1, date2) => {
@@ -152,6 +181,7 @@ const CalendarApp = () => {
               onClick={() => handleDayClick(day + 1)}
             >
               {day + 1}
+              {hasEvent(day + 1) && <div className="event-dot"></div>}
             </span>
           ))}
         </div>
@@ -203,25 +233,35 @@ const CalendarApp = () => {
           </div>
         )}
 
-        {events.map((event, index) => (
-          <div className="event" key={index}>
-            <div className="event-date-wrapper">
-              <div className="event-date">{`${monthsOfYear[event.date.getMonth()]} ${event.date.getDate()}, ${event.date.getFullYear()}`}</div>
-              <div className="event-time">{event.time}</div>
+        {events.map((event, index) => {
+          const eventDate = new Date(event.date);
+
+          return (
+            <div className="event" key={index}>
+              <div className="event-date-wrapper">
+                <div className="event-date">
+                  {`${monthsOfYear[eventDate.getMonth()]} ${eventDate.getDate()}, ${eventDate.getFullYear()}`}
+                </div>
+
+                <div className="event-time">{event.time}</div>
+              </div>
+
+              <div className="event-text">{event.text}</div>
+
+              <div className="event-buttons">
+                <i
+                  className="bx bx-edit"
+                  onClick={() => handleEditEvent(event)}
+                ></i>
+
+                <i
+                  className="bx bx-message-x"
+                  onClick={() => handleDeleteEvent(event._id)}
+                ></i>
+              </div>
             </div>
-            <div className="event-text">{event.text}</div>
-            <div className="event-buttons">
-              <i
-                className="bx bx-edit"
-                onClick={() => handleEditEvent(event)}
-              ></i>
-              <i
-                className="bx bx-message-x"
-                onClick={() => handleDeleteEvent(event.id)}
-              ></i>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
