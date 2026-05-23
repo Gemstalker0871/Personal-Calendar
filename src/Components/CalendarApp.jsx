@@ -1,4 +1,5 @@
 import React, { use, useState, useEffect } from "react";
+import toast from "react-hot-toast";
 
 const CalendarApp = () => {
   useEffect(() => {
@@ -39,12 +40,31 @@ const CalendarApp = () => {
   const [eventTime, setEventTime] = useState({ hours: "00", minutes: "00" });
   const [eventText, setEventText] = useState("");
   const [editingEvents, setEditingEvents] = useState(null);
+  const [selectedColor, setSelectedColor] = useState("#ff4d4d");
+  const [showLegend, setShowLegend] = useState(false);
+  const [focusedDate, setFocusedDate] = useState(null);
+  const [selectedDayEvents, setSelectedDayEvents] = useState([]);
 
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const firstDayIfMonth = new Date(currentYear, currentMonth, 1).getDay();
 
-  const hasEvent = (day) => {
-    return events.some((event) => {
+  const handleEventCardClick = (event) => {
+    const eventDate = new Date(event.date);
+
+    setCurrentMonth(eventDate.getMonth());
+    setCurrentYear(eventDate.getFullYear());
+
+    setFocusedDate(eventDate);
+  };
+
+  const isWeekend = (day) => {
+    const date = new Date(currentYear, currentMonth, day);
+
+    return date.getDay() === 0 || date.getDay() === 6;
+  };
+
+  const getEventsForDay = (day) => {
+    return events.filter((event) => {
       const eventDate = new Date(event.date);
 
       return (
@@ -78,14 +98,20 @@ const CalendarApp = () => {
       setEventTime({ hours: "00", minutes: "00" });
       setEventText("");
       setEditingEvents(null);
+      setSelectedColor("#ff4d4d");
     }
   };
 
   const handleEventSubmit = async () => {
+    if (!eventText.trim()) {
+      toast.error("Please enter event details");
+      return;
+    }
     const newEvent = {
       date: selectedDate.toISOString(),
       time: `${eventTime.hours.padStart(2, "0")}:${eventTime.minutes.padStart(2, "0")}`,
       text: eventText,
+      color: selectedColor,
     };
 
     if (editingEvents) {
@@ -109,10 +135,14 @@ const CalendarApp = () => {
     fetchEvents();
 
     setShowEventPopup(false);
+    setSelectedColor("#ff4d4d");
+    setEventText("");
+    setEventTime({ hours: "00", minutes: "00" });
   };
 
   const handleEditEvent = (event) => {
     setSelectedDate(new Date(event.date));
+
     setEventTime({
       hours: event.time.split(":")[0],
       minutes: event.time.split(":")[1],
@@ -120,6 +150,7 @@ const CalendarApp = () => {
     setEventText(event.text);
     setEditingEvents(event);
     setShowEventPopup(true);
+    setSelectedColor(event.color);
   };
 
   const handleDeleteEvent = async (eventId) => {
@@ -150,7 +181,61 @@ const CalendarApp = () => {
   return (
     <div className="calendar-app">
       <div className="calendar">
-        <h1 className="heading">CALENDAR</h1>
+        <div className="calendar-header">
+          <h1 className="heading">CALENDAR</h1>
+
+          <button className="info-btn" onClick={() => setShowLegend(true)}>
+            <i className="bx bx-info-circle"></i>
+          </button>
+        </div>
+        {showLegend && (
+          <div className="legend-popup">
+            <button
+              className="close-legend"
+              onClick={() => setShowLegend(false)}
+            >
+              <i className="bx bx-x"></i>
+            </button>
+
+            <h2>Color Key</h2>
+
+            <div className="legend-item">
+              <div
+                className="legend-color"
+                style={{ backgroundColor: "#ff4d4d" }}
+              ></div>
+
+              <span>Exam</span>
+            </div>
+
+            <div className="legend-item">
+              <div
+                className="legend-color"
+                style={{ backgroundColor: "#4da6ff" }}
+              ></div>
+
+              <span>College Events (Placements / Seminars)</span>
+            </div>
+
+            <div className="legend-item">
+              <div
+                className="legend-color"
+                style={{ backgroundColor: "#4dff88" }}
+              ></div>
+
+              <span>Custom</span>
+            </div>
+
+            <div className="legend-item">
+              <div
+                className="legend-color"
+                style={{ backgroundColor: "#ffd24d" }}
+              ></div>
+
+              <span>Holiday</span>
+            </div>
+          </div>
+        )}
         <div className="navigate-date">
           <h2 className="month">{monthsOfYear[currentMonth]}, </h2>
           <h2 className="year">{currentYear}</h2>
@@ -168,24 +253,48 @@ const CalendarApp = () => {
           {[...Array(firstDayIfMonth).keys()].map((_, index) => (
             <span key={`empty-${index}`} />
           ))}
+
           {[...Array(daysInMonth).keys()].map((day) => (
             <span
               key={day + 1}
-              className={
-                day + 1 === currentDate.getDate() &&
-                currentMonth === currentDate.getMonth() &&
-                currentYear === currentDate.getFullYear()
-                  ? "current-day"
-                  : ""
-              }
+              className={`
+  ${
+    day + 1 === currentDate.getDate() &&
+    currentMonth === currentDate.getMonth() &&
+    currentYear === currentDate.getFullYear()
+      ? "current-day"
+      : isWeekend(day + 1)
+        ? "weekend-day"
+        : ""
+  }
+
+  ${
+    focusedDate &&
+    day + 1 === focusedDate.getDate() &&
+    currentMonth === focusedDate.getMonth() &&
+    currentYear === focusedDate.getFullYear()
+      ? "focused-day"
+      : ""
+  }
+`}
               onClick={() => handleDayClick(day + 1)}
             >
               {day + 1}
-              {hasEvent(day + 1) && <div className="event-dot"></div>}
+
+              <div className="event-dots">
+                {getEventsForDay(day + 1).map((event) => (
+                  <div
+                    key={event._id}
+                    className="event-dot"
+                    style={{ backgroundColor: event.color }}
+                  ></div>
+                ))}
+              </div>
             </span>
           ))}
         </div>
       </div>
+
       <div className="events">
         {showEventPopup && (
           <div className="events-popup">
@@ -209,6 +318,31 @@ const CalendarApp = () => {
                 value={eventTime.minutes}
                 onChange={handleTimeChange}
               />
+            </div>
+            <div className="color-picker">
+              <button
+                className={selectedColor === "#ff4d4d" ? "selected-color" : ""}
+                style={{ background: "#ff4d4d" }}
+                onClick={() => setSelectedColor("#ff4d4d")}
+              ></button>
+
+              <button
+                className={selectedColor === "#4da6ff" ? "selected-color" : ""}
+                style={{ background: "#4da6ff" }}
+                onClick={() => setSelectedColor("#4da6ff")}
+              ></button>
+
+              <button
+                className={selectedColor === "#2d9650" ? "selected-color" : ""}
+                style={{ background: "#2d9650" }}
+                onClick={() => setSelectedColor("#2d9650")}
+              ></button>
+
+              <button
+                className={selectedColor === "#ae9036" ? "selected-color" : ""}
+                style={{ background: "#ae9036" }}
+                onClick={() => setSelectedColor("#ae9036")}
+              ></button>
             </div>
             <textarea
               name=""
@@ -237,7 +371,12 @@ const CalendarApp = () => {
           const eventDate = new Date(event.date);
 
           return (
-            <div className="event" key={index}>
+            <div
+              className="event"
+              key={index}
+              style={{ backgroundColor: event.color }}
+              onClick={() => handleEventCardClick(event)}
+            >
               <div className="event-date-wrapper">
                 <div className="event-date">
                   {`${monthsOfYear[eventDate.getMonth()]} ${eventDate.getDate()}, ${eventDate.getFullYear()}`}
@@ -251,12 +390,18 @@ const CalendarApp = () => {
               <div className="event-buttons">
                 <i
                   className="bx bx-edit"
-                  onClick={() => handleEditEvent(event)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEditEvent(event);
+                  }}
                 ></i>
 
                 <i
                   className="bx bx-message-x"
-                  onClick={() => handleDeleteEvent(event._id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteEvent(event._id);
+                  }}
                 ></i>
               </div>
             </div>

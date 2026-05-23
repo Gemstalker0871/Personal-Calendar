@@ -296,3 +296,154 @@
   left: 50%;
   transform: translateX(-50%);
 }
+
+.weekend-day {
+  background-color: rgba(239, 144, 17, 0.08);
+  border-radius: 50%;
+  color: #ef9011;
+}
+
+.color-picker {
+  display: flex;
+  gap: 1rem;
+}
+
+.color-picker button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.event-dots {
+  position: absolute;
+  bottom: 6px;
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 80%;
+}
+
+.event-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.selected-color {
+  box-shadow: 0 0 0 3px white;
+  transform: scale(1.1);
+}
+.days span:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.info-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.info-btn i {
+  font-size: 2.5rem;
+  color: #bbb;
+  transition: 0.2s;
+}
+
+.info-btn i:hover {
+  color: white;
+}
+.legend-popup {
+  position: absolute;
+  top: 8rem;
+  left: 3rem;
+
+  width: 28rem;
+
+  background-color: #161b22;
+
+  border-radius: 1rem;
+
+  padding: 2rem;
+
+  z-index: 100;
+
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.4);
+}
+
+.legend-popup h2 {
+  color: white;
+  margin-bottom: 2rem;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.legend-color {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+}
+.legend-item span {
+  color: #ddd;
+  font-size: 1.4rem;
+}
+
+.close-legend {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.close-legend i {
+  color: white;
+  font-size: 2rem;
+}
+
+.focused-day {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+.day-popup {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30rem;
+  background: #161b22;
+  border-radius: 1rem;
+  padding: 2rem;
+  z-index: 100;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.4);
+}
+
+.day-popup h2 {
+  color: white;
+  margin-bottom: 2rem;
+}
+
+.day-popup-event {
+  padding: 1rem;
+  border-radius: 0.8rem;
+  margin-bottom: 1rem;
+  color: white;
+  cursor: pointer;
+}
+
+.day-popup-event:hover {
+  opacity: 0.9;
+}
